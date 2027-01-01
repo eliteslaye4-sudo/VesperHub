@@ -632,12 +632,27 @@ end)
 -- NETTOYAGE DES ANCIENNES FENETRES MACLIB (reload)
 -- ============================================================
 do
+	local function isVesperGui(g)
+		if not g:IsA("ScreenGui") then
+			return false
+		end
+		if g:FindFirstChild("SectionTabSwitchers", true) then
+			return true
+		end
+		if g:FindFirstChild("TabSwitchersScrollingFrame", true) then
+			return true
+		end
+		if g.DisplayOrder == 2147483647 and g:FindFirstChild("Base") then
+			return true
+		end
+		return false
+	end
 	local function cleanHost(host)
 		if not host then
 			return
 		end
 		for _, g in ipairs(host:GetChildren()) do
-			if g:IsA("ScreenGui") and g:FindFirstChild("SectionTabSwitchers", true) then
+			if isVesperGui(g) then
 				pcall(function()
 					g:Destroy()
 				end)
