@@ -1989,6 +1989,10 @@ do
 		tryBuy("HealingKit", function()
 			return (getHum() and getHum().Health or 100) < 60
 		end)
+		-- tournevis (objectif OJ + vis des toilettes de la cellule)
+		if not apFindTool({ "screwdriver", "tournevis" }) then
+			tryBuy("Screwdriver")
+		end
 		-- outils de dig progressifs
 		local _, rank = apDigTool()
 		if rank < 1 then
@@ -2014,6 +2018,14 @@ do
 
 	-- ---------- DIG / TUNNEL ----------
 	local function apUnscrew()
+		-- equiper le tournevis si on le possede (vis des toilettes Cellule 13)
+		local sd = apFindTool({ "screwdriver", "tournevis" })
+		if sd then
+			pcall(function()
+				getHum():EquipTool(sd)
+			end)
+			task.wait(0.4)
+		end
 		for _ = 1, 6 do
 			local p
 			for _, d in ipairs(workspace:GetDescendants()) do
@@ -2270,7 +2282,9 @@ do
 			local cash = LP:GetAttribute("PrisonCash") or 0
 			local _, rank = apDigTool()
 			local lowHp = (getHum() and getHum().Health or 100) < 60
-			if cash >= 5 and (rank < 1 or lowHp or cash >= 80) then
+			local hasScrewdriver = apFindTool({ "screwdriver", "tournevis" }) ~= nil
+			local needScrewdriver = not hasScrewdriver and cash >= 25
+			if cash >= 5 and (rank < 1 or lowHp or needScrewdriver or cash >= 80) then
 				local r = apShopRun()
 				apLog("Shop: " .. tostring(r))
 			end
@@ -2348,7 +2362,7 @@ do
 
 	-- exposition pour controle / test via l'executor
 	pcall(function()
-		getgenv().VesperHub = { AP = AP, S = S, version = "2.1-github" }
+		getgenv().VesperHub = { AP = AP, S = S, version = "2.2-github" }
 	end)
 end
 
